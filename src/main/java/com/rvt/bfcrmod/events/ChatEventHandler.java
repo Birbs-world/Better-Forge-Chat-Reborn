@@ -52,7 +52,8 @@ public class ChatEventHandler implements IReloadable {
     	ServerPlayer player = e.getPlayer();
         UUID uuid = player.getUUID();
         String msg = e.getMessage().getString();
-		if(msg.isEmpty()) return;
+//		if(msg.isEmpty()) return;
+		e.setCanceled(true);
 		String newMsg = chatMessageFormat;
 		
 		if (enableTimestamp && StringUtils.isNotBlank(timestampFormat) && StringUtils.isNotBlank(timeZone) && List.of(TimeZone.getAvailableIDs()).contains(timeZone)) {
@@ -85,17 +86,7 @@ public class ChatEventHandler implements IReloadable {
 			MutableComponent ecmp = Component.literal(emsg + "!").withStyle(ChatFormatting.RED);
 			player.sendSystemMessage(ecmp);
 		}
-		e.setCanceled(true);
 		
-		player.server.execute(() -> {
-            BetterForgeChat.LOGGER.info("[CHAT] {}", newComponent.getString());
-			broadcastMessage(player.serverLevel(), newComponent);
-		});
-    }
-	private static void broadcastMessage(ServerLevel level, MutableComponent message) {
-		MinecraftServer server = level.getServer();
-        for (ServerPlayer serverPlayer : server.getPlayerList().getPlayers()) {
-            serverPlayer.sendSystemMessage(message);
-        }
+		player.server.getPlayerList().broadcastSystemMessage(newComponent, false);
     }
 }
